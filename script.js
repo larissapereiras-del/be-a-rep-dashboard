@@ -2025,7 +2025,7 @@ function preencherResultadoConsulta(pessoa) {
     Number(pessoa?.minutos) || 0;
 
   const metaMinutos =
-    obterTempoMinimoBeARep(pessoa?.area || "");
+    obterTempoMinimoBeARep(pessoa?.area || "", pessoa?.username);
 
   const minutosRestantes =
     Math.max(0, metaMinutos - minutos);
@@ -2697,7 +2697,11 @@ function escaparHTML(valor) {
    TEMPO MÍNIMO DO BE A REP
 ========================================================= */
 
-function obterTempoMinimoBeARep(area) {
+function obterTempoMinimoBeARep(area, username) {
+
+  if (normalizarTexto(username) === "MDELANDA") {
+    return 10;
+  }
 
   const areaNormalizada = normalizarTexto(area);
 
@@ -3006,7 +3010,8 @@ function processarDadosApi(registros, referencia) {
       gemba,
       statusBar,
       minutos,
-      area
+      area,
+      username
     );
 
     return {
@@ -3869,13 +3874,15 @@ function classificarSituacao(
   valorGemba,
   valorBar,
   minutos,
-  area
+  area,
+  username
 ) {
 
   const pessoa = {
     statusBar: valorBar,
     minutos: Number(minutos) || 0,
-    area
+    area,
+    username
   };
 
   const fezGemba =
@@ -3925,7 +3932,7 @@ function beRepConcluido(pessoa) {
 
   const minimo =
     obterTempoMinimoBeARep(
-      pessoa?.area || ""
+      pessoa?.area || "", pessoa?.username
     );
 
   return minutos >= minimo;
@@ -3944,7 +3951,7 @@ function beRepEmProcesso(pessoa) {
 
   const minimo =
     obterTempoMinimoBeARep(
-      pessoa?.area || ""
+      pessoa?.area || "", pessoa?.username
     );
 
   return minutos > 0 && minutos < minimo;
@@ -4509,7 +4516,7 @@ function preencherListaPendencias(idElemento, pessoas, mensagemVazia, mostrarTem
       const tempo = document.createElement("span");
       tempo.className = "pendencia-tempo";
       const minutos = Number(pessoa.minutos) || 0;
-      const minimo = obterTempoMinimoBeARep(pessoa.area || "");
+      const minimo = obterTempoMinimoBeARep(pessoa.area || "", pessoa.username);
       tempo.textContent = (pessoa.tempo || formatarMinutos(minutos)) + " realizados • " + formatarMinutos(Math.max(0, minimo - minutos)) + " restantes";
       item.appendChild(tempo);
     }
